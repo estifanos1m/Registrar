@@ -127,7 +127,7 @@ button:focus-visible,.group-panel>summary:focus-visible{outline:3px solid #8aa7f
  .formgrid{gap:12px}
  th,td{padding:12px 10px}
 }
-</style></head><body>
+ .nested-group{margin:8px 0;border:1px solid #e5eaf2;border-radius:10px;background:#fff;overflow:hidden}.nested-group>summary{padding:13px 15px;min-height:48px;font-weight:650;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.nested-group>summary::-webkit-details-marker{display:none}.nested-group>summary:after{content:"+";font-size:20px;color:#315ee8}.nested-group[open]>summary:after{content:"−"}.nested-group>.group-content{padding:10px;background:#fbfcff}.nested-group .panel{margin:0;box-shadow:none;border:0;padding:8px 4px}\n</style></head><body>
 <div id="loading" class="auth"><h1>Registrar</h1><p class="muted">Loading your account…</p></div><div id="auth" class="auth hidden"><h1>Registrar</h1><p class="muted">Sign in to manage your own student records.</p><div id="authMsg" class="notice hidden"></div><form id="authForm"><input id="email" type="email" placeholder="Email address" required><input id="password" type="password" minlength="6" placeholder="Password" required><button id="authButton" style="width:100%">Sign in</button></form><p class="muted" style="font-size:13px">First time? <a href="#" id="switchAuth">Create your account</a></p></div>
 <div id="app" class="layout hidden"><aside class="side"><div class="logo">Registrar</div><nav class="nav"><button class="active" data-page="dashboard">▦ Dashboard</button><button data-page="students">♙ Students</button><button data-page="teachers">♧ Teachers</button><button data-page="payments">＄ Payments</button><button data-page="reports">▤ Reports</button></nav></aside>
 <main class="main"><header class="top"><div><h1 id="heading">Dashboard</h1><span id="date" class="muted"></span></div><div class="tools"><button id="installBtn" class="secondary">Install app</button><button id="logout" class="secondary">Sign out</button></div></header>
@@ -145,6 +145,29 @@ const firebaseConfig={apiKey:"AIzaSyDdha3vb0CUzvQhuFUZuL7ZyRQsfleqWcQ",authDomai
 const ready=!Object.values(firebaseConfig).some(v=>String(v).includes("PASTE_"));
 const $=id=>document.getElementById(id);let auth,db,user,register=false,editingStudentId=null,editingTeacherId=null,records={students:[],teachers:[],payments:[],teacherPayments:[]};const expandedTeacherIds=new Set();
 const today=()=>new Date().toISOString().slice(0,10),cycleDue=start=>{if(!start)return "";const d=new Date(start+"T00:00:00");if(isNaN(d))return "";const now=new Date();now.setHours(0,0,0,0);while(d<now)d.setDate(d.getDate()+30);return d.toISOString().slice(0,10)},money=n=>new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(Number(n)||0),safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function buildNestedAccordions(){
+ document.querySelectorAll(".group-content").forEach(parent=>{
+  [...parent.children].filter(el=>el.classList.contains("panel")).forEach(panel=>{
+   const heading=panel.querySelector(":scope > h2, :scope > h3");
+   if(!heading||panel.parentElement.tagName==="DETAILS")return;
+   const group=document.createElement("details");group.className="group-panel nested-group";
+   const summary=document.createElement("summary");summary.textContent=heading.textContent.trim();
+   const content=document.createElement("div");content.className="group-content";
+   panel.parentNode.insertBefore(group,panel);group.append(summary,content);content.append(panel);
+  });
+ });
+}
+buildNestedAccordions();
+document.addEventListener("toggle",e=>{
+ const opened=e.target;
+ if(!(opened instanceof HTMLDetailsElement)||!opened.open)return;
+ const parent=opened.parentElement;
+ if(!parent)return;
+ [...parent.children].forEach(sibling=>{
+  if(sibling!==opened&&sibling instanceof HTMLDetailsElement)sibling.open=false;
+ });
+},true);
 function authMessage(t){$("authMsg").textContent=t;$("authMsg").classList.remove("hidden")}
 if(!ready){$("loading").classList.add("hidden");$("auth").classList.remove("hidden");authMessage("Setup needed: add your Firebase web configuration in this file. See README.");$("authButton").disabled=true}else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async u=>{user=u;$("loading").classList.add("hidden");$("auth").classList.toggle("hidden",!!u);$("app").classList.toggle("hidden",!u);if(u){try{await load()}catch(err){console.error("Registrar load failure:",err);const detail=[err?.code,err?.message].filter(Boolean).join(" — ");alert("Could not load your records. "+(detail||"Unknown error") )}}})}
 $("switchAuth").onclick=e=>{e.preventDefault();register=!register;$("authButton").textContent=register?"Create account":"Sign in";$("switchAuth").textContent=register?"Back to sign in":"Create administrator account"};
