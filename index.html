@@ -164,12 +164,11 @@ function buildNestedAccordions(){
    const group=document.createElement("details");group.className="group-panel nested-group";
    const summary=document.createElement("summary");summary.textContent=heading.textContent.trim();
    const content=document.createElement("div");content.className="group-content";
-   group.append(summary,content);heading.remove();
+   group.append(summary,content);panel.insertBefore(group,heading);heading.remove();
    let node=group.nextSibling;
    while(node&&!(node.nodeType===1&&node.matches("h3"))){
     const next=node.nextSibling;content.append(node);node=next;
    }
-   panel.append(group);
   });
  });
 }
