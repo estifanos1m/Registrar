@@ -134,6 +134,22 @@ button:focus-visible,.group-panel>summary:focus-visible{outline:3px solid #8aa7f
 /* Expand and collapse by tapping the section row; no plus/minus symbols. */
 .group-panel>summary:after,.nested-group>summary:after,.person-entry>summary:after{content:none!important;display:none!important}
 .group-panel>summary,.nested-group>summary,.person-entry>summary{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+
+/* Make expandable content use the full available width on every screen. */
+.group-panel,.nested-group,.person-entry{width:100%;max-width:100%;min-width:0}
+.group-content,.nested-group>.group-content,.person-entry-content{width:100%;min-width:0}
+.group-content>.panel,.group-content>.person-entry,.group-content>.nested-group{width:100%;max-width:100%}
+.group-panel>summary,.nested-group>summary,.person-entry>summary{width:100%;min-width:0;box-sizing:border-box}
+/* Keep student name, due status and contacted circle together on one line. */
+.person-entry.reminder>summary{display:grid;grid-template-columns:minmax(0,1fr) auto 25px;align-items:center;gap:8px;flex-wrap:nowrap}
+.person-entry.reminder>summary>span{min-width:0;overflow-wrap:anywhere;flex:initial}
+.person-entry.reminder>summary>.reminder-summary-meta{white-space:nowrap;text-align:right;flex:initial}
+.person-entry.reminder>summary>.reminder-contact-toggle{grid-column:3;grid-row:1;margin:0!important;justify-self:end}
+@media(max-width:380px){
+ .person-entry.reminder>summary{gap:5px;padding:10px}
+ .person-entry.reminder>summary>span{font-size:13px}
+ .person-entry.reminder>summary>.reminder-summary-meta{font-size:11px}
+}
 \n</style></head><body>
 <div id="loading" class="auth"><h1>Registrar</h1><p class="muted">Loading your account…</p></div><div id="auth" class="auth hidden"><h1>Registrar</h1><p class="muted">Sign in to manage your own student records.</p><div id="authMsg" class="notice hidden"></div><form id="authForm"><input id="email" type="email" placeholder="Email address" required><input id="password" type="password" minlength="6" placeholder="Password" required><button id="authButton" style="width:100%">Sign in</button></form><p class="muted" style="font-size:13px">First time? <a href="#" id="switchAuth">Create your account</a></p></div>
 <div id="app" class="layout hidden"><aside class="side"><div class="logo">Registrar</div><nav class="nav"><button class="active" data-page="dashboard">▦ Dashboard</button><button data-page="students">♙ Students</button><button data-page="teachers">♧ Teachers</button><button data-page="payments">＄ Payments</button><button data-page="reports">▤ Reports</button></nav></aside>
